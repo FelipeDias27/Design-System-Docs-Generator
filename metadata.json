@@ -1,0 +1,6 @@
+{
+  "name": "Design System Documenter",
+  "description": "An AI-powered tool to generate detailed, structured documentation for design system components from an image and a name.",
+  "requestFramePermissions": [],
+  "prompt": ""
+}
