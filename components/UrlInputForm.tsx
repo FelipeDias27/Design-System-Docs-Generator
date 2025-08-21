@@ -21,7 +21,11 @@ const UrlInputForm: React.FC<UrlInputFormProps> = ({ url, setUrl, onSubmit, isLo
       <button
         type="submit"
         disabled={isLoading}
+<<<<<<< HEAD
+        className="bg-indigo-600 text-white font-bold px-6 py-3 rounded-full hover:bg-indigo-500 disabled:bg-indigo-800 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+=======
         className="bg-indigo-600 text-white font-semibold px-6 py-3 rounded-full hover:bg-indigo-500 disabled:bg-indigo-800 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+>>>>>>> dfd92d221eb397239c101944b57b5fb6ad05aab4
       >
         {isLoading ? 'Analyzing...' : 'Analyze URL'}
       </button>

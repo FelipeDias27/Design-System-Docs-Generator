@@ -55,7 +55,7 @@ const ComponentInputForm: React.FC<ComponentInputFormProps> = ({
           id="componentName"
           value={componentName}
           onChange={(e) => setComponentName(e.target.value)}
-          placeholder="e.g., AppToast, PrimaryButton"
+          placeholder="e.g. AppToast, Button, Spinner..."
           required
           className="w-full bg-white text-gray-900 border border-gray-300 rounded-xl px-6 py-3 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-shadow"
           aria-label="Component Name"

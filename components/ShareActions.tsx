@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { initGoogleClients, requestAccessToken, addSheetAndData, SPREADSHEET_ID } from '../services/googleAuthService';
+import { parseDocumentationToRows } from '../services/googleSheetsService';
 
 interface ShareActionsProps {
   documentation: string;
@@ -10,59 +11,6 @@ const isSheetsFeatureConfigured =
   !!import.meta.env.VITE_GOOGLE_CLIENT_ID &&
   !!import.meta.env.VITE_API_KEY &&
   !!import.meta.env.VITE_SPREADSHEET_ID;
-
-const markdownToSheetData = (markdown: string, componentName: string): string[][] => {
-  const lines = markdown.split('\n');
-  const sheetData: string[][] = [];
-  sheetData.push(['Component', 'Category', 'Sub-Category', 'Guideline']);
-
-  let currentCategory = '';
-  let currentSubCategory = '';
-
-  for (const line of lines) {
-    const trimmedLine = line.trim();
-    if (!trimmedLine) continue;
-
-    if (trimmedLine.startsWith('# ') && !trimmedLine.startsWith('##')) continue;
-
-    const h2Match = trimmedLine.match(/^## (.*)/);
-    if (h2Match) {
-      currentCategory = h2Match[1].trim();
-      currentSubCategory = '';
-      sheetData.push([componentName, currentCategory, '', '']);
-      continue;
-    }
-
-    const h3Match = trimmedLine.match(/^### (.*)/);
-    if (h3Match) {
-      currentSubCategory = h3Match[1].trim();
-      continue;
-    }
-
-    const listItemMatch = trimmedLine.match(/^[-*] (.*)/);
-    if (listItemMatch) {
-      const guideline = listItemMatch[1].trim();
-      sheetData.push([componentName, currentCategory, currentSubCategory, guideline]);
-      continue;
-    }
-
-    if (trimmedLine.startsWith('|') && !trimmedLine.includes('---')) {
-      const cells = trimmedLine.split('|').slice(1, -1).map(c => c.trim());
-      if (cells.length > 0) {
-        const guideline = cells.join(' | ');
-        sheetData.push([componentName, currentCategory, 'Props', guideline]);
-      }
-      continue;
-    }
-
-    if (!trimmedLine.startsWith('|') && !trimmedLine.includes('---') && currentCategory) {
-      const guideline = trimmedLine;
-      sheetData.push([componentName, currentCategory, currentSubCategory, guideline]);
-    }
-  }
-
-  return sheetData;
-};
 
 const ShareActions: React.FC<ShareActionsProps> = ({ documentation, componentName }) => {
   const [copyState, setCopyState] = useState<'idle' | 'gchat' | 'sheets_success'>('idle');
@@ -139,8 +87,18 @@ const ShareActions: React.FC<ShareActionsProps> = ({ documentation, componentNam
   const handleAddToSheets = () => {
     if (!isGapiReady) return;
     setSheetState('authorizing');
-    const data = markdownToSheetData(documentation, componentName);
-    pendingSheetData.current = { title: componentName, values: data };
+    
+    console.log('🚀 Iniciando conversão para planilha...');
+    const rows = parseDocumentationToRows(documentation, componentName);
+    console.log(`📊 Total de rows processadas: ${rows.length}`);
+    
+    // ✅ CORRIGIR: O array do parser agora tem apenas 4 elementos [component, category, subcategory, content]
+    const dataWithHeader = [
+      ['Component', 'Category', 'Sub-Category', 'Guideline'],
+      ...rows // ← Usar as rows diretamente, elas já têm 4 colunas
+    ];
+    
+    pendingSheetData.current = { title: componentName, values: dataWithHeader };
     requestAccessToken();
   };
 
@@ -155,13 +113,13 @@ const ShareActions: React.FC<ShareActionsProps> = ({ documentation, componentNam
   };
 
   return (
-    <div className="mt-8 p-10 bg-white border rounded-lg">
+    <div className="mt-8 p-10 bg-white border rounded-[32px]">
       <h3 className="text-lg font-semibold mb-4">Share & Export</h3>
       <div className="flex gap-4">
-        <button onClick={handleCopyForChat} className="flex-1 px-4 py-2 bg-gray-100 rounded-lg disabled:opacity-50">
+        <button onClick={handleCopyForChat} className="flex-1 px-4 py-2 bg-gray-100 rounded-full disabled:opacity-50 font-semibold">
           {copyState === 'gchat' ? 'Copied!' : 'Copy for Chat'}
         </button>
-        <button onClick={handleAddToSheets} disabled={!isGapiReady} className="flex-1 px-4 py-2 bg-gray-100 rounded-lg disabled:opacity-50">
+        <button onClick={handleAddToSheets} disabled={!isGapiReady} className="flex-1 px-4 py-2 bg-gray-100 rounded-full disabled:opacity-50 font-semibold">
           {getSheetButtonText()}
         </button>
       </div>
